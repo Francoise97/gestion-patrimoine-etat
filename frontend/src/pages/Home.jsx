@@ -129,7 +129,7 @@ export default function Home() {
 
       <footer className="home-footer">
         <Logo size={34} />
-        <p>Patrimoine Togo - Projet pédagogique : données de démonstration, site non officiel.</p>
+        <p>Patrimoine Togo</p>
       </footer>
     </div>
   )
