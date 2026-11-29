@@ -47,7 +47,6 @@ export default function Login() {
       <form className="card login-card" onSubmit={submit}>
         <div className="login-logo"><Logo size={64} /></div>
         <h1>Connexion</h1>
-        <p className="muted">Un seul accès pour les clients et l'administrateur. Les clients peuvent créer leur compte.</p>
 
         <div className="tabs">
           <button type="button" className={mode === 'connexion' ? 'actif' : ''} onClick={() => changerMode('connexion')}>Connexion</button>
