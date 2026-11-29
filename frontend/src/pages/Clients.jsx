@@ -51,6 +51,27 @@ export default function Clients() {
     }
   }
 
+  const valider = async (u) => {
+    setErreur('')
+    try {
+      const maj = await api(`/auth/users/${u.id}/validate`, { method: 'POST' })
+      setClients((liste) => liste.map((c) => (c.id === u.id ? maj : c)))
+    } catch (err) {
+      setErreur(err.message)
+    }
+  }
+
+  const refuser = async (u) => {
+    if (!window.confirm(`Refuser l'accès au compte ${u.email} ? Le compte sera supprimé.`)) return
+    setErreur('')
+    try {
+      await api(`/auth/users/${u.id}`, { method: 'DELETE' })
+      setClients((liste) => liste.filter((c) => c.id !== u.id))
+    } catch (err) {
+      setErreur(err.message)
+    }
+  }
+
   const q = recherche.trim().toLowerCase()
   const visibles = clients.filter(
     (c) => !q || (c.name || '').toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q)
@@ -62,7 +83,7 @@ export default function Clients() {
         <h2>Utilisateurs</h2>
       </div>
       <p className="muted hint">
-        Comptes agents, gestionnaires et auditeurs. Les clients peuvent aussi créer leur compte depuis la page de connexion.
+        Comptes agents, gestionnaires et auditeurs. Les clients peuvent aussi créer leur compte depuis la page de connexion : leur accès reste en attente jusqu'à votre validation.
       </p>
 
       {erreur && <div className="alert">{erreur}</div>}
@@ -104,11 +125,11 @@ export default function Clients() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>N°</th><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Inscrit le</th></tr>
+              <tr><th>N°</th><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th>Inscrit le</th><th></th></tr>
             </thead>
             <tbody>
               {charge && visibles.length === 0 && (
-                <tr><td colSpan="5" className="muted">Aucun utilisateur pour le moment</td></tr>
+                <tr><td colSpan="7" className="muted">Aucun utilisateur pour le moment</td></tr>
               )}
               {visibles.map((c, i) => (
                 <tr key={c.id}>
@@ -116,7 +137,16 @@ export default function Clients() {
                   <td>{c.name}</td>
                   <td>{c.email}</td>
                   <td>{libelleRole(c.role)}</td>
+                  <td>{c.validated_at ? 'Actif' : <span className="muted">En attente</span>}</td>
                   <td>{c.created_at ? new Date(c.created_at).toLocaleDateString('fr-FR') : '—'}</td>
+                  <td>
+                    {!c.validated_at && (
+                      <span className="actions-cell">
+                        <button type="button" className="secondary" onClick={() => valider(c)}>Valider</button>
+                        <button type="button" className="danger" onClick={() => refuser(c)}>Refuser</button>
+                      </span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -12,5 +12,7 @@ Route::prefix('auth')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::get('users', [AuthController::class, 'users']);
         Route::post('users', [AuthController::class, 'storeUser']);
+        Route::post('users/{user}/validate', [AuthController::class, 'validateUser']);
+        Route::delete('users/{user}', [AuthController::class, 'destroyUser']);
     });
 });

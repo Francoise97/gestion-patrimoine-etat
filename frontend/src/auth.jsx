@@ -26,10 +26,14 @@ export function AuthProvider({ children }) {
   }
 
   // Création de compte : le serveur attribue toujours le rôle "agent"
+  // et le compte reste en attente de validation (pas de session ouverte)
   const register = async (name, email, password) => {
     const data = await api('/auth/register', { method: 'POST', body: { name, email, password } })
-    setSession(data.token, data.user)
-    setUser(data.user)
+    if (data.token) {
+      setSession(data.token, data.user)
+      setUser(data.user)
+    }
+    return data
   }
 
   const logout = async () => {

@@ -13,6 +13,7 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
 
   if (user) return <Navigate to="/tableau-de-bord" replace />
@@ -20,16 +21,28 @@ export default function Login() {
   const changerMode = (m) => {
     setMode(m)
     setError('')
+    setNotice('')
   }
 
   const submit = async (e) => {
     e.preventDefault()
     setError('')
+    setNotice('')
     setLoading(true)
     try {
-      if (mode === 'connexion') await login(email, password)
-      else await register(name, email, password)
-      navigate('/tableau-de-bord')
+      if (mode === 'connexion') {
+        await login(email, password)
+        navigate('/tableau-de-bord')
+      } else {
+        const data = await register(name, email, password)
+        if (data.pending) {
+          setPassword('')
+          changerMode('connexion')
+          setNotice("Compte créé ! Votre accès sera activé après validation par l'administrateur. Vous pourrez alors vous connecter.")
+        } else {
+          navigate('/tableau-de-bord')
+        }
+      }
     } catch (err) {
       if (err.roleRefuse === 'admin') {
         setError("Ce compte est un compte administrateur : utilisez l'espace administrateur.")
@@ -54,6 +67,7 @@ export default function Login() {
         </div>
 
         {error && <div className="alert">{error}</div>}
+        {notice && <div className="alert" style={{ background: '#ecfdf5', color: '#065f46', borderColor: '#a7f3d0' }}>{notice}</div>}
 
         {mode === 'inscription' && (
           <>

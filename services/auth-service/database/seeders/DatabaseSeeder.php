@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
         // Compte administrateur de démonstration (à changer en production)
         User::firstOrCreate(
             ['email' => 'admin@patrimoine.gov'],
-            ['name' => 'Administrateur', 'password' => 'Admin@1234', 'role' => 'admin']
+            ['name' => 'Administrateur', 'password' => 'Admin@1234', 'role' => 'admin', 'validated_at' => now()]
         );
     }
 }

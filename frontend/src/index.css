@@ -317,3 +317,6 @@ table tbody tr:nth-child(even) { background: #F0EBDD; }
 .form-compte { grid-template-columns: 1.3fr 1.3fr 1fr 1fr auto; align-items: end; }
 .form-compte label { display: block; font-size: 12px; color: #4B5A55; margin-bottom: 4px; }
 @media (max-width: 800px) { .form-compte { grid-template-columns: 1fr; } }
+
+/* Boutons d'action dans les tableaux */
+.actions-cell button { padding: 4px 10px; font-size: 12px; margin-right: 6px; }
