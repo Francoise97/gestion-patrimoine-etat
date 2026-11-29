@@ -18,11 +18,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEPLOY_URL: https://gestion-patrimoine-etat.vercel.app
         run: |
-          id=$(gh api repos/${{ github.repository }}/deployments \
-            -f ref=${{ github.sha }} \
-            -f environment=production \
-            -f description="Frontend Vercel + API Render" \
-            --jq .id)
+          body=$(jq -n \
+            --arg ref "${{ github.sha }}" \
+            '{ref: $ref, environment: "production", description: "Frontend Vercel + API Render", auto_merge: false, required_contexts: []}')
+          id=$(echo "$body" | gh api repos/${{ github.repository }}/deployments --input - --jq .id)
           gh api repos/${{ github.repository }}/deployments/$id/statuses \
             -f state=success \
             -f environment_url=$DEPLOY_URL \
