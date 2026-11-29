@@ -74,7 +74,6 @@ export default function Login() {
         </button>
 
         <Link className="retour" to="/">Retour à l'accueil</Link>
-        <p className="muted disclaimer">Projet pédagogique : données de démonstration, site non officiel.</p>
       </form>
     </div>
   )
