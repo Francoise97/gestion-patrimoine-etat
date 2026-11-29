@@ -27,12 +27,15 @@ export default function Layout() {
   const { user, logout } = useAuth()
   const location = useLocation()
   const [enAttente, setEnAttente] = useState(0)
-  const [notif, setNotif] = useState('')
+  const [comptesAttente, setComptesAttente] = useState(0)
+  const [notif, setNotif] = useState(null)
   const precedent = useRef(null)
+  const precedentComptes = useRef(null)
 
+  const totalAttente = enAttente + comptesAttente
   useEffect(() => {
-    document.title = enAttente > 0 ? `(${enAttente}) Patrimoine Togo` : 'Patrimoine Togo'
-  }, [enAttente])
+    document.title = totalAttente > 0 ? `(${totalAttente}) Patrimoine Togo` : 'Patrimoine Togo'
+  }, [totalAttente])
 
   const estAdmin = user.role === 'admin'
   const gereAffectations = ['admin', 'gestionnaire'].includes(user.role)
@@ -45,10 +48,21 @@ export default function Layout() {
         .then((d) => {
           const n = d.en_attente
           if (precedent.current !== null && n > precedent.current) {
-            setNotif((n - precedent.current) + ' nouvelle(s) demande(s) à valider')
+            setNotif({ texte: `${n - precedent.current} nouvelle(s) demande(s) à valider`, vers: '/validation' })
           }
           precedent.current = n
           setEnAttente(n)
+        })
+        .catch(() => {})
+      api('/auth/users')
+        .then((r) => {
+          const liste = Array.isArray(r) ? r : (r.data || [])
+          const m = liste.filter((u) => !u.validated_at).length
+          if (precedentComptes.current !== null && m > precedentComptes.current) {
+            setNotif({ texte: `${m - precedentComptes.current} nouveau(x) compte(s) à valider`, vers: '/clients' })
+          }
+          precedentComptes.current = m
+          setComptesAttente(m)
         })
         .catch(() => {})
     }
@@ -85,7 +99,12 @@ export default function Layout() {
             </NavLink>
           )}
           {estAdmin && <NavLink to="/administration"><IconDashboard /> Administration</NavLink>}
-          {estAdmin && <NavLink to="/clients"><IconDashboard /> Utilisateurs</NavLink>}
+          {estAdmin && (
+            <NavLink to="/clients">
+              <IconDashboard /> Utilisateurs
+              {comptesAttente > 0 && <span className="pastille">{comptesAttente}</span>}
+            </NavLink>
+          )}
         </nav>
 
         <div className="sidebar-bottom">
@@ -100,9 +119,9 @@ export default function Layout() {
 
       {notif && (
         <div className="toast" role="status">
-          <span>{notif}</span>
-          <NavLink to="/validation" onClick={() => setNotif('')}>Voir</NavLink>
-          <button type="button" onClick={() => setNotif('')}>Fermer</button>
+          <span>{notif.texte}</span>
+          <NavLink to={notif.vers} onClick={() => setNotif(null)}>Voir</NavLink>
+          <button type="button" onClick={() => setNotif(null)}>Fermer</button>
         </div>
       )}
     </div>
