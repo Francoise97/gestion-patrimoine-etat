@@ -85,7 +85,7 @@ export default function Layout() {
             </NavLink>
           )}
           {estAdmin && <NavLink to="/administration"><IconDashboard /> Administration</NavLink>}
-          {estAdmin && <NavLink to="/clients"><IconDashboard /> Clients</NavLink>}
+          {estAdmin && <NavLink to="/clients"><IconDashboard /> Utilisateurs</NavLink>}
         </nav>
 
         <div className="sidebar-bottom">
